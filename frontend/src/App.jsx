@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { checkHealth } from './services/api'
 import CodeEditor from './components/editor/CodeEditor'
 
 const SAMPLE = `def divide(a, b):
@@ -9,11 +10,19 @@ print(divide(10, 0))
 
 export default function App() {
   const [code, setCode] = useState(SAMPLE)
+  const [backend, setBackend] = useState('checking')
+
+  useEffect(() => {
+    checkHealth()
+      .then(() => setBackend('online'))
+      .catch(() => setBackend('offline'))
+  }, [])
 
   return (
     <div className="h-screen flex flex-col bg-slate-900 text-slate-100">
       <header className="px-4 py-3 border-b border-slate-700 font-bold text-emerald-400">
         CodeSensei
+        <span className="ml-4 text-xs font-normal text-slate-400">Backend: {backend}</span>
       </header>
       <div className="flex flex-1 min-h-0">
         <aside className="w-48 border-r border-slate-700 p-3 text-sm text-slate-400">
