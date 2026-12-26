@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 
-from app.schemas.review import ReviewRequest, ReviewResult
+from app.schemas.response import ReviewResponse
+from app.schemas.review import ReviewRequest
 from app.services.ai.base import (
     ProviderError,
     ProviderRateLimitError,
@@ -13,7 +14,7 @@ from app.services.review.service import review_code
 router = APIRouter(prefix="/api")
 
 
-@router.post("/review", response_model=ReviewResult)
+@router.post("/review", response_model=ReviewResponse)
 def create_review(request: ReviewRequest):
     try:
         provider = get_provider()
