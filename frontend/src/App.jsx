@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { checkHealth } from './services/api'
 import CodeEditor from './components/editor/CodeEditor'
+import ReviewPanel from './components/review/ReviewPanel'
+import { checkHealth, reviewCode } from './services/api'
 
 const SAMPLE = `def divide(a, b):
     return a / b
@@ -11,12 +12,28 @@ print(divide(10, 0))
 export default function App() {
   const [code, setCode] = useState(SAMPLE)
   const [backend, setBackend] = useState('checking')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+  const [result, setResult] = useState(null)
 
   useEffect(() => {
     checkHealth()
       .then(() => setBackend('online'))
       .catch(() => setBackend('offline'))
   }, [])
+
+  async function handleReview() {
+    setLoading(true)
+    setError(null)
+    setResult(null)
+    try {
+      setResult(await reviewCode(code))
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="h-screen flex flex-col bg-slate-900 text-slate-100">
@@ -34,15 +51,21 @@ export default function App() {
             <CodeEditor value={code} onChange={setCode} />
           </div>
           <div className="flex gap-3 p-3 border-t border-slate-700">
-            <button disabled className="px-4 py-2 rounded bg-emerald-600 opacity-50">
-              Review code
+            <button
+              onClick={handleReview}
+              disabled={loading}
+              className="px-4 py-2 rounded bg-emerald-600 disabled:opacity-50"
+            >
+              {loading ? 'Reviewing...' : 'Review code'}
             </button>
             <button disabled className="px-4 py-2 rounded bg-slate-600 opacity-50">
               Generate tests
             </button>
-            <span className="self-center text-xs text-slate-500">Not connected yet</span>
           </div>
         </main>
+        <section className="w-96 border-l border-slate-700 overflow-y-auto">
+          <ReviewPanel loading={loading} error={error} result={result} />
+        </section>
       </div>
     </div>
   )
