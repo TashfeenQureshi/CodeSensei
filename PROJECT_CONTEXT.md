@@ -33,4 +33,6 @@ Python code only. Single-file analysis. Never execute user code. No accounts.
 
 ## API contract
 Implemented: GET /api/health -> {"status": "ok"}
+Implemented: POST /api/review {code, language="python", focus?} -> {summary, findings[{line, severity, category, title, explanation, suggestion}]}
+Errors: 422 invalid input, 429 rate limit, 502 bad AI output or provider down, 504 timeout; body {"detail": "..."}
 Planned endpoints: see TASK_BOARD.md (not final until implemented)

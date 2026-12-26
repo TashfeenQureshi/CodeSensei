@@ -1,22 +1,26 @@
 # Task Board
 
 ## Done
-- P0-01 Environment check
-- P0-02 Git repo, folders, .gitignore, venv
-- P0-03 React + Vite scaffold
-- P0-04 Tailwind CSS (verified in browser)
-- P0-05 FastAPI skeleton + /api/health (verified with curl)
+- P0-01 to P0-06: environment, repo, React + Vite, Tailwind, FastAPI skeleton, memory docs
+- P1-01 App layout + Monaco editor
+- P2-01 CORS + frontend health check
+- CR-01 Review schemas (request, finding, result)
+- CR-02 AI provider interface + mock provider
+- CR-04/05 Review prompt, response parser, review service (mock-tested)
+- CR-06 POST /api/review with error mapping (422, 429, 502, 504)
+- CR-07 Review button wired to backend, findings panel
 
 ## Next
-- P0-06 Memory files (this commit)
-- P1-01 App layout shell (header, sidebar, main area)
-- P1-02 Monaco editor integration
-- P2-01 CORS + connect React to /api/health
+- CR-03 Real AI provider (Gemini or Groq): not started, needs a free API key
+- Docs update after each task
 
 ## Later
-- Review schema, provider adapter, review service, review API
-- Quality metrics, test generator, GitHub import, SQLite history, comparison
-- Tests (10+ cases), SRS, diagrams, report, slides, demo video, ZIP
+- Quality metrics (deterministic)
+- Pytest test generator
+- GitHub public repo import
+- SQLite review history + before/after comparison
+- Demo mode + result caching
+- 10+ documented test cases, SRS, diagrams, report, slides, demo video
 
 ## Blocked
 - none
