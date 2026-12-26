@@ -20,6 +20,25 @@ DEFAULT_RESPONSE = json.dumps(
 )
 
 
+DEFAULT_TESTGEN_RESPONSE = json.dumps(
+    {
+        "test_code": "import pytest\nfrom solution import divide\n\n\ndef test_divide_normal():\n    assert divide(10, 2) == 5\n\n\ndef test_divide_by_zero():\n    with pytest.raises(ZeroDivisionError):\n        divide(1, 0)\n",
+        "test_cases": [
+            {
+                "name": "test_divide_normal",
+                "description": "Dividing 10 by 2 returns 5.",
+                "kind": "normal",
+            },
+            {
+                "name": "test_divide_by_zero",
+                "description": "Dividing by zero raises ZeroDivisionError.",
+                "kind": "invalid",
+            },
+        ],
+    }
+)
+
+
 class MockProvider(AIProvider):
     name = "mock"
 
@@ -28,7 +47,7 @@ class MockProvider(AIProvider):
         response: Optional[str] = None,
         error: Optional[ProviderError] = None,
     ):
-        self.response = DEFAULT_RESPONSE if response is None else response
+        self.response = response
         self.error = error
         self.prompts: list[str] = []
 
@@ -36,4 +55,8 @@ class MockProvider(AIProvider):
         self.prompts.append(prompt)
         if self.error is not None:
             raise self.error
-        return self.response
+        if self.response is not None:
+            return self.response
+        if "writing pytest unit tests" in prompt:
+            return DEFAULT_TESTGEN_RESPONSE
+        return DEFAULT_RESPONSE

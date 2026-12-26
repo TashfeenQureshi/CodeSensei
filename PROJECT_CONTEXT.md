@@ -36,4 +36,6 @@ Implemented: GET /api/health -> {"status": "ok"}
 Implemented: POST /api/review {code, language="python", focus?} -> {summary, findings[{line, severity, category, title, explanation, suggestion}], metrics{total_lines, blank_lines, comment_lines, code_lines, function_count, class_count, max_function_length, complexity, syntax_error}, score(0-100)}
 Score is an educational estimate: 100 minus penalties for findings (high 15, medium 8, low 3), complexity above 10 (max 15), longest function over 50 lines (5), syntax error (30).
 Errors: 422 invalid input, 429 rate limit, 502 bad AI output or provider down, 504 timeout; body {"detail": "..."}
+Implemented: POST /api/tests/generate {code, language="python", instructions?} -> {test_code, test_cases[{name, description, kind: normal|edge|invalid}]}
+Generated tests assume the user code is saved as module "solution". test_code is syntax-checked with ast.parse and never executed. Same error codes as /api/review.
 Planned endpoints: see TASK_BOARD.md (not final until implemented)

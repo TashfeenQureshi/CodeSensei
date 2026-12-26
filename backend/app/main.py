@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.review import router as review_router
+from app.api.testgen import router as testgen_router
 
 load_dotenv()
 
@@ -16,6 +17,7 @@ app.add_middleware(
 )
 
 app.include_router(review_router)
+app.include_router(testgen_router)
 
 
 @app.get("/api/health")
