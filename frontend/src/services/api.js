@@ -9,19 +9,13 @@ function formatError(data, status) {
   return `Request failed (${status})`
 }
 
-export async function checkHealth() {
-  const res = await fetch(`${API_URL}/api/health`)
-  if (!res.ok) throw new Error(`Health check failed: ${res.status}`)
-  return res.json()
-}
-
-export async function reviewCode(code) {
+async function postJson(path, body) {
   let res
   try {
-    res = await fetch(`${API_URL}/api/review`, {
+    res = await fetch(`${API_URL}${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code }),
+      body: JSON.stringify(body),
     })
   } catch {
     throw new Error('Cannot reach the backend. Is it running?')
@@ -29,4 +23,18 @@ export async function reviewCode(code) {
   const data = await res.json().catch(() => null)
   if (!res.ok) throw new Error(formatError(data, res.status))
   return data
+}
+
+export async function checkHealth() {
+  const res = await fetch(`${API_URL}/api/health`)
+  if (!res.ok) throw new Error(`Health check failed: ${res.status}`)
+  return res.json()
+}
+
+export function reviewCode(code) {
+  return postJson('/api/review', { code })
+}
+
+export function generateTests(code) {
+  return postJson('/api/tests/generate', { code })
 }

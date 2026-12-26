@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import CodeEditor from './components/editor/CodeEditor'
 import ReviewPanel from './components/review/ReviewPanel'
-import { checkHealth, reviewCode } from './services/api'
+import TestPanel from './components/review/TestPanel'
+import { checkHealth, generateTests, reviewCode } from './services/api'
 
 const SAMPLE = `def divide(a, b):
     return a / b
@@ -12,9 +13,17 @@ print(divide(10, 0))
 export default function App() {
   const [code, setCode] = useState(SAMPLE)
   const [backend, setBackend] = useState('checking')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
-  const [result, setResult] = useState(null)
+  const [tab, setTab] = useState('review')
+
+  const [reviewLoading, setReviewLoading] = useState(false)
+  const [reviewError, setReviewError] = useState(null)
+  const [reviewResult, setReviewResult] = useState(null)
+
+  const [testLoading, setTestLoading] = useState(false)
+  const [testError, setTestError] = useState(null)
+  const [testResult, setTestResult] = useState(null)
+
+  const busy = reviewLoading || testLoading
 
   useEffect(() => {
     checkHealth()
@@ -23,17 +32,39 @@ export default function App() {
   }, [])
 
   async function handleReview() {
-    setLoading(true)
-    setError(null)
-    setResult(null)
+    setTab('review')
+    setReviewLoading(true)
+    setReviewError(null)
+    setReviewResult(null)
     try {
-      setResult(await reviewCode(code))
+      setReviewResult(await reviewCode(code))
     } catch (e) {
-      setError(e.message)
+      setReviewError(e.message)
     } finally {
-      setLoading(false)
+      setReviewLoading(false)
     }
   }
+
+  async function handleGenerateTests() {
+    setTab('tests')
+    setTestLoading(true)
+    setTestError(null)
+    setTestResult(null)
+    try {
+      setTestResult(await generateTests(code))
+    } catch (e) {
+      setTestError(e.message)
+    } finally {
+      setTestLoading(false)
+    }
+  }
+
+  const tabClass = (name) =>
+    `px-4 py-2 text-sm ${
+      tab === name
+        ? 'border-b-2 border-emerald-400 text-slate-100'
+        : 'text-slate-400 hover:text-slate-200'
+    }`
 
   return (
     <div className="h-screen flex flex-col bg-slate-900 text-slate-100">
@@ -53,18 +84,36 @@ export default function App() {
           <div className="flex gap-3 p-3 border-t border-slate-700">
             <button
               onClick={handleReview}
-              disabled={loading}
+              disabled={busy}
               className="px-4 py-2 rounded bg-emerald-600 disabled:opacity-50"
             >
-              {loading ? 'Reviewing...' : 'Review code'}
+              {reviewLoading ? 'Reviewing...' : 'Review code'}
             </button>
-            <button disabled className="px-4 py-2 rounded bg-slate-600 opacity-50">
-              Generate tests
+            <button
+              onClick={handleGenerateTests}
+              disabled={busy}
+              className="px-4 py-2 rounded bg-slate-600 disabled:opacity-50"
+            >
+              {testLoading ? 'Generating...' : 'Generate tests'}
             </button>
           </div>
         </main>
-        <section className="w-96 border-l border-slate-700 overflow-y-auto">
-          <ReviewPanel loading={loading} error={error} result={result} />
+        <section className="w-96 border-l border-slate-700 flex flex-col min-h-0">
+          <div className="flex border-b border-slate-700">
+            <button onClick={() => setTab('review')} className={tabClass('review')}>
+              Review
+            </button>
+            <button onClick={() => setTab('tests')} className={tabClass('tests')}>
+              Tests
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto">
+            {tab === 'review' ? (
+              <ReviewPanel loading={reviewLoading} error={reviewError} result={reviewResult} />
+            ) : (
+              <TestPanel loading={testLoading} error={testError} result={testResult} />
+            )}
+          </div>
         </section>
       </div>
     </div>
