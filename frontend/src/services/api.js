@@ -38,3 +38,11 @@ export function reviewCode(code) {
 export function generateTests(code) {
   return postJson('/api/tests/generate', { code })
 }
+
+export function listRepoFiles(url) {
+  return postJson('/api/github/files', { url })
+}
+
+export function getRepoFile(url, path, branch) {
+  return postJson('/api/github/file', { url, path, branch })
+}

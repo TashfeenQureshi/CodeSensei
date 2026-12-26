@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import CodeEditor from './components/editor/CodeEditor'
 import ReviewPanel from './components/review/ReviewPanel'
 import TestPanel from './components/review/TestPanel'
+import GitHubImport from './components/github/GitHubImport'
 import { checkHealth, generateTests, reviewCode } from './services/api'
 
 const SAMPLE = `def divide(a, b):
@@ -14,6 +15,7 @@ export default function App() {
   const [code, setCode] = useState(SAMPLE)
   const [backend, setBackend] = useState('checking')
   const [tab, setTab] = useState('review')
+  const [source, setSource] = useState(null)
 
   const [reviewLoading, setReviewLoading] = useState(false)
   const [reviewError, setReviewError] = useState(null)
@@ -59,6 +61,15 @@ export default function App() {
     }
   }
 
+  function handleImport({ code: imported, source: src }) {
+    setCode(imported)
+    setSource(src)
+    setReviewResult(null)
+    setReviewError(null)
+    setTestResult(null)
+    setTestError(null)
+  }
+
   const tabClass = (name) =>
     `px-4 py-2 text-sm ${
       tab === name
@@ -73,11 +84,17 @@ export default function App() {
         <span className="ml-4 text-xs font-normal text-slate-400">Backend: {backend}</span>
       </header>
       <div className="flex flex-1 min-h-0">
-        <aside className="w-48 border-r border-slate-700 p-3 text-sm text-slate-400">
+        <aside className="w-72 shrink-0 overflow-y-auto border-r border-slate-700 p-3 text-sm text-slate-400">
           <div className="mb-2 text-slate-100">Editor</div>
+          <GitHubImport onImport={handleImport} />
           <div className="mb-2">History</div>
         </aside>
         <main className="flex-1 flex flex-col min-w-0">
+          {source && (
+            <div className="truncate border-b border-slate-700 px-3 py-1 text-xs text-slate-400">
+              Imported: {source.owner}/{source.repo} @ {source.branch} : {source.path} (rev {source.sha.slice(0, 7)})
+            </div>
+          )}
           <div className="flex-1 min-h-0">
             <CodeEditor value={code} onChange={setCode} />
           </div>
