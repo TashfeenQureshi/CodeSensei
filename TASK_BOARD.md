@@ -4,23 +4,23 @@
 - P0-01 to P0-06: environment, repo, React + Vite, Tailwind, FastAPI skeleton, memory docs
 - P1-01 App layout + Monaco editor
 - P2-01 CORS + frontend health check
-- CR-01 Review schemas (request, finding, result)
+- CR-01 Review schemas
 - CR-02 AI provider interface + mock provider
-- CR-04/05 Review prompt, response parser, review service (mock-tested)
-- CR-06 POST /api/review with error mapping (422, 429, 502, 504)
-- CR-07 Review button wired to backend, findings panel
+- CR-03 Gemini provider (model from .env), HTTP mocked in tests, verified live
+- CR-04/05 Review prompt, parser, review service
+- CR-06 POST /api/review with error mapping
+- CR-07 Review button + findings panel
+- M-01/M-02 Deterministic metrics, quality score, shown in the panel
+- T-01/T-02 Pytest generator endpoint + Tests tab with copy button
 
 ## Next
-- CR-03 Real AI provider (Gemini or Groq): not started, needs a free API key
-- Docs update after each task
+- G-01 GitHub public repo import (backend, then UI)
+- H-01 SQLite review history, H-02 before/after comparison
+- Result caching + demo mode (free-tier limits still unknown)
 
 ## Later
-- Quality metrics (deterministic)
-- Pytest test generator
-- GitHub public repo import
-- SQLite review history + before/after comparison
-- Demo mode + result caching
-- 10+ documented test cases, SRS, diagrams, report, slides, demo video
+- 10+ documented test cases with actual results, SRS, diagrams, README
+- Report, slides, demo video, clean-install check, ZIP
 
 ## Blocked
 - none

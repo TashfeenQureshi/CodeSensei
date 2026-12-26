@@ -30,6 +30,8 @@ Python code only. Single-file analysis. Never execute user code. No accounts.
 - Modular monolith, no microservices
 - Tailwind v4 uses the Vite plugin; no tailwind.config.js or postcss config
 - Team size: not confirmed yet
+- AI: Gemini via REST, model read from GEMINI_MODEL (default gemini-3.5-flash-lite); AI_PROVIDER=mock works offline
+- Generated tests and user code are never executed by the backend
 
 ## API contract
 Implemented: GET /api/health -> {"status": "ok"}
