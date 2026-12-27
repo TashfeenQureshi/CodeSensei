@@ -58,3 +58,7 @@ export function listReviews() {
 export function getReview(id) {
   return request(`/api/reviews/${id}`)
 }
+
+export function compareReviews(before, after) {
+  return request(`/api/reviews/compare?a=${before}&b=${after}`)
+}

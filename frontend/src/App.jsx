@@ -4,7 +4,15 @@ import ReviewPanel from './components/review/ReviewPanel'
 import TestPanel from './components/review/TestPanel'
 import GitHubImport from './components/github/GitHubImport'
 import HistoryList from './components/review/HistoryList'
-import { checkHealth, generateTests, getReview, listReviews, reviewCode } from './services/api'
+import ComparePanel from './components/review/ComparePanel'
+import {
+  checkHealth,
+  compareReviews,
+  generateTests,
+  getReview,
+  listReviews,
+  reviewCode,
+} from './services/api'
 
 const SAMPLE = `def divide(a, b):
     return a / b
@@ -18,6 +26,10 @@ export default function App() {
   const [tab, setTab] = useState('review')
   const [source, setSource] = useState(null)
   const [history, setHistory] = useState([])
+  const [selectedIds, setSelectedIds] = useState([])
+  const [compareLoading, setCompareLoading] = useState(false)
+  const [compareError, setCompareError] = useState(null)
+  const [compareResult, setCompareResult] = useState(null)
 
   const [reviewLoading, setReviewLoading] = useState(false)
   const [reviewError, setReviewError] = useState(null)
@@ -78,6 +90,28 @@ export default function App() {
     setTestError(null)
   }
 
+  function handleToggleSelect(id) {
+    setSelectedIds((ids) => {
+      if (ids.includes(id)) return ids.filter((x) => x !== id)
+      return ids.length >= 2 ? [ids[1], id] : [...ids, id]
+    })
+  }
+
+  async function handleCompare() {
+    const [before, after] = [...selectedIds].sort((x, y) => x - y)
+    setTab('compare')
+    setCompareLoading(true)
+    setCompareError(null)
+    setCompareResult(null)
+    try {
+      setCompareResult(await compareReviews(before, after))
+    } catch (e) {
+      setCompareError(e.message)
+    } finally {
+      setCompareLoading(false)
+    }
+  }
+
   function refreshHistory() {
     listReviews().then(setHistory).catch(() => {})
   }
@@ -113,7 +147,13 @@ export default function App() {
         <aside className="w-72 shrink-0 overflow-y-auto border-r border-slate-700 p-3 text-sm text-slate-400">
           <div className="mb-2 text-slate-100">Editor</div>
           <GitHubImport onImport={handleImport} />
-          <HistoryList reviews={history} onOpen={handleOpenReview} />
+          <HistoryList
+            reviews={history}
+            onOpen={handleOpenReview}
+            selectedIds={selectedIds}
+            onToggle={handleToggleSelect}
+            onCompare={handleCompare}
+          />
         </aside>
         <main className="flex-1 flex flex-col min-w-0">
           {source && (
@@ -149,12 +189,19 @@ export default function App() {
             <button onClick={() => setTab('tests')} className={tabClass('tests')}>
               Tests
             </button>
+            <button onClick={() => setTab('compare')} className={tabClass('compare')}>
+              Compare
+            </button>
           </div>
           <div className="flex-1 overflow-y-auto">
-            {tab === 'review' ? (
+            {tab === 'review' && (
               <ReviewPanel loading={reviewLoading} error={reviewError} result={reviewResult} />
-            ) : (
+            )}
+            {tab === 'tests' && (
               <TestPanel loading={testLoading} error={testError} result={testResult} />
+            )}
+            {tab === 'compare' && (
+              <ComparePanel loading={compareLoading} error={compareError} result={compareResult} />
             )}
           </div>
         </section>
