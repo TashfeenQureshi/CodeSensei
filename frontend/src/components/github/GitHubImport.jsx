@@ -96,7 +96,7 @@ export default function GitHubImport({ onImport }) {
                   title={f.path}
                   className={`block w-full truncate rounded px-2 py-1 text-left text-xs disabled:cursor-not-allowed disabled:opacity-40 ${
                     selected === f.path
-                      ? 'bg-emerald-900 text-emerald-100'
+                      ? 'bg-accent-900 text-accent-100'
                       : 'text-slate-300 hover:bg-slate-800'
                   }`}
                 >

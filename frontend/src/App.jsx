@@ -152,7 +152,7 @@ export default function App() {
   const tabClass = (name) =>
     `px-4 py-2 text-sm font-medium ${
       tab === name
-        ? 'border-b-2 border-emerald-400 text-slate-100'
+        ? 'border-b-2 border-accent-400 text-slate-100'
         : 'text-slate-400 hover:text-slate-200'
     }`
 
@@ -166,11 +166,11 @@ export default function App() {
         >
           Menu
         </button>
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold">
+        <div className="flex h-8 w-8 items-center justify-center brand-gradient rounded-lg text-sm font-bold">
           {'</>'}
         </div>
         <div>
-          <div className="font-bold leading-tight text-emerald-400">CodeSensei</div>
+          <div className="font-bold leading-tight text-accent-300">CodeSensei</div>
           <div className="hidden text-xs text-slate-400 sm:block">
             AI code review and test generation for beginner Python programmers
           </div>
@@ -218,7 +218,7 @@ export default function App() {
               <button
                 onClick={handleReview}
                 disabled={busy}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium hover:bg-emerald-500 disabled:opacity-50"
+                className="rounded-lg bg-accent-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-accent-600/20 hover:bg-accent-500 disabled:opacity-50"
               >
                 {reviewLoading ? 'Reviewing...' : 'Review code'}
               </button>

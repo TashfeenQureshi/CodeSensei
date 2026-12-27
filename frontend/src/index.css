@@ -1,1 +1,57 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-slate-50: #f6f6fa;
+  --color-slate-100: #ececf2;
+  --color-slate-200: #d8d9e3;
+  --color-slate-300: #babdcc;
+  --color-slate-400: #9a9eb3;
+  --color-slate-500: #7d8197;
+  --color-slate-600: #565a70;
+  --color-slate-700: #3a3d51;
+  --color-slate-800: #262938;
+  --color-slate-900: #181a25;
+  --color-slate-950: #0d0e14;
+
+  --color-accent-100: #ede9ff;
+  --color-accent-200: #d9d2ff;
+  --color-accent-300: #bfb3ff;
+  --color-accent-400: #a291fb;
+  --color-accent-500: #8670f2;
+  --color-accent-600: #6f55e0;
+  --color-accent-700: #5a42c0;
+  --color-accent-800: #43339a;
+  --color-accent-900: #2d2370;
+}
+
+html {
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: #0d0e14;
+}
+
+.brand-gradient {
+  background: linear-gradient(135deg, #8670f2, #5a42c0);
+  color: #fff;
+}
+
+input[type='checkbox'] {
+  accent-color: #8670f2;
+}
+
+:focus-visible {
+  outline: 2px solid #a291fb;
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3d51 transparent;
+}
