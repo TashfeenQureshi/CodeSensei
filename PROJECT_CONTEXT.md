@@ -17,7 +17,7 @@ Python code only. Single-file analysis. Never execute user code. No accounts.
 - OS: Ubuntu 22.04.5, Python 3.10.12, Node 22, npm 10.9.9, Git 2.34.1
 - Frontend: React 19 + Vite 8 + Tailwind CSS v4 (via @tailwindcss/vite), ESLint
 - Backend: FastAPI + uvicorn, pytest, httpx, python-dotenv (venv at backend/venv)
-- Planned: SQLite, Monaco, Gemini or Groq free tier behind a provider adapter
+- In use: SQLite (built-in sqlite3), Monaco editor, Gemini free tier behind a provider adapter, GitHub REST API
 
 ## Rules
 - One atomic task at a time; acceptance criteria before coding
