@@ -48,6 +48,17 @@ Frontend (in a second terminal):
     cd frontend
     npm install
 
+## Quick start (one command)
+
+From the project root, run:
+
+    ./start.sh
+
+On the first run it creates the Python environment, installs the packages,
+starts the backend and the frontend, and opens http://localhost:5173.
+Press Ctrl+C to stop both. If the script is not executable, run
+chmod +x start.sh first.
+
 ## Configure the AI provider
 
 Open backend/.env. It has three settings:
