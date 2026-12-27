@@ -1,3 +1,6 @@
+import EmptyState from '../common/EmptyState'
+import Spinner from '../common/Spinner'
+
 const PROVIDER_STYLES = {
   mock: 'bg-amber-900 text-amber-200',
   gemini: 'bg-sky-900 text-sky-200',
@@ -53,7 +56,7 @@ function FindingGroup({ title, items, titleClass }) {
 
 export default function ComparePanel({ loading, error, result }) {
   if (loading) {
-    return <p className="p-4 text-sm text-slate-400">Comparing...</p>
+    return <Spinner label="Comparing..." />
   }
   if (error) {
     return (
@@ -64,9 +67,10 @@ export default function ComparePanel({ loading, error, result }) {
   }
   if (!result) {
     return (
-      <p className="p-4 text-sm text-slate-500">
-        Tick two reviews in the History list and click "Compare".
-      </p>
+      <EmptyState
+        title="Nothing to compare yet"
+        hint='Tick two reviews in the History list, then click "Compare".'
+      />
     )
   }
   const change = result.score_change

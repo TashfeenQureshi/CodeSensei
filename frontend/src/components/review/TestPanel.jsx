@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import EmptyState from '../common/EmptyState'
+import Spinner from '../common/Spinner'
 
 const KIND_STYLES = {
   normal: 'bg-emerald-900 text-emerald-200',
@@ -20,7 +22,7 @@ export default function TestPanel({ loading, error, result }) {
   }
 
   if (loading) {
-    return <p className="p-4 text-sm text-slate-400">Generating tests...</p>
+    return <Spinner label="Generating tests..." />
   }
   if (error) {
     return (
@@ -31,9 +33,10 @@ export default function TestPanel({ loading, error, result }) {
   }
   if (!result) {
     return (
-      <p className="p-4 text-sm text-slate-500">
-        Click "Generate tests" to get pytest suggestions here.
-      </p>
+      <EmptyState
+        title="No tests yet"
+        hint='Click "Generate tests" to get pytest suggestions for your code.'
+      />
     )
   }
   return (
