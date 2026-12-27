@@ -3,7 +3,8 @@ import CodeEditor from './components/editor/CodeEditor'
 import ReviewPanel from './components/review/ReviewPanel'
 import TestPanel from './components/review/TestPanel'
 import GitHubImport from './components/github/GitHubImport'
-import { checkHealth, generateTests, reviewCode } from './services/api'
+import HistoryList from './components/review/HistoryList'
+import { checkHealth, generateTests, getReview, listReviews, reviewCode } from './services/api'
 
 const SAMPLE = `def divide(a, b):
     return a / b
@@ -16,6 +17,7 @@ export default function App() {
   const [backend, setBackend] = useState('checking')
   const [tab, setTab] = useState('review')
   const [source, setSource] = useState(null)
+  const [history, setHistory] = useState([])
 
   const [reviewLoading, setReviewLoading] = useState(false)
   const [reviewError, setReviewError] = useState(null)
@@ -26,6 +28,10 @@ export default function App() {
   const [testResult, setTestResult] = useState(null)
 
   const busy = reviewLoading || testLoading
+
+  useEffect(() => {
+    listReviews().then(setHistory).catch(() => {})
+  }, [])
 
   useEffect(() => {
     checkHealth()
@@ -39,7 +45,9 @@ export default function App() {
     setReviewError(null)
     setReviewResult(null)
     try {
-      setReviewResult(await reviewCode(code))
+      const label = source ? `${source.owner}/${source.repo}@${source.branch}:${source.path}` : undefined
+      setReviewResult(await reviewCode(code, label))
+      refreshHistory()
     } catch (e) {
       setReviewError(e.message)
     } finally {
@@ -70,6 +78,24 @@ export default function App() {
     setTestError(null)
   }
 
+  function refreshHistory() {
+    listReviews().then(setHistory).catch(() => {})
+  }
+
+  async function handleOpenReview(id) {
+    setTab('review')
+    try {
+      const stored = await getReview(id)
+      setCode(stored.code)
+      setSource(null)
+      setReviewError(null)
+      setReviewResult(stored)
+    } catch (e) {
+      setReviewResult(null)
+      setReviewError(e.message)
+    }
+  }
+
   const tabClass = (name) =>
     `px-4 py-2 text-sm ${
       tab === name
@@ -87,7 +113,7 @@ export default function App() {
         <aside className="w-72 shrink-0 overflow-y-auto border-r border-slate-700 p-3 text-sm text-slate-400">
           <div className="mb-2 text-slate-100">Editor</div>
           <GitHubImport onImport={handleImport} />
-          <div className="mb-2">History</div>
+          <HistoryList reviews={history} onOpen={handleOpenReview} />
         </aside>
         <main className="flex-1 flex flex-col min-w-0">
           {source && (

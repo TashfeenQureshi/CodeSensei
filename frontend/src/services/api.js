@@ -9,14 +9,10 @@ function formatError(data, status) {
   return `Request failed (${status})`
 }
 
-async function postJson(path, body) {
+async function request(path, options) {
   let res
   try {
-    res = await fetch(`${API_URL}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
+    res = await fetch(`${API_URL}${path}`, options)
   } catch {
     throw new Error('Cannot reach the backend. Is it running?')
   }
@@ -25,14 +21,22 @@ async function postJson(path, body) {
   return data
 }
 
+function postJson(path, body) {
+  return request(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
 export async function checkHealth() {
   const res = await fetch(`${API_URL}/api/health`)
   if (!res.ok) throw new Error(`Health check failed: ${res.status}`)
   return res.json()
 }
 
-export function reviewCode(code) {
-  return postJson('/api/review', { code })
+export function reviewCode(code, source) {
+  return postJson('/api/review', { code, source })
 }
 
 export function generateTests(code) {
@@ -45,4 +49,12 @@ export function listRepoFiles(url) {
 
 export function getRepoFile(url, path, branch) {
   return postJson('/api/github/file', { url, path, branch })
+}
+
+export function listReviews() {
+  return request('/api/reviews')
+}
+
+export function getReview(id) {
+  return request(`/api/reviews/${id}`)
 }
