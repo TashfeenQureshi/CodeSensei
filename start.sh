@@ -47,5 +47,5 @@ FRONT_PID=$!
 (sleep 5; xdg-open http://localhost:5173 >/dev/null 2>&1 || true) &
 
 echo "CodeSensei is starting. Open http://localhost:5173 (Ctrl+C to stop)."
-wait -n || true
-echo "One of the servers stopped. Check the messages above."
+wait -n "$BACK_PID" "$FRONT_PID" || true
+echo "A server stopped unexpectedly. Check the messages above."
