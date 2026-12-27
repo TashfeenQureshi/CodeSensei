@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import CodeEditor from './components/editor/CodeEditor'
 import ReviewPanel from './components/review/ReviewPanel'
 import TestPanel from './components/review/TestPanel'
+import ComparePanel from './components/review/ComparePanel'
 import GitHubImport from './components/github/GitHubImport'
 import HistoryList from './components/review/HistoryList'
-import ComparePanel from './components/review/ComparePanel'
 import {
   checkHealth,
   compareReviews,
@@ -20,16 +20,26 @@ const SAMPLE = `def divide(a, b):
 print(divide(10, 0))
 `
 
+const STATUS_STYLES = {
+  online: 'bg-emerald-400',
+  offline: 'bg-red-500',
+  checking: 'bg-amber-400',
+}
+
+const TABS = [
+  ['review', 'Review'],
+  ['tests', 'Tests'],
+  ['compare', 'Compare'],
+]
+
 export default function App() {
   const [code, setCode] = useState(SAMPLE)
   const [backend, setBackend] = useState('checking')
   const [tab, setTab] = useState('review')
+  const [menuOpen, setMenuOpen] = useState(false)
   const [source, setSource] = useState(null)
   const [history, setHistory] = useState([])
   const [selectedIds, setSelectedIds] = useState([])
-  const [compareLoading, setCompareLoading] = useState(false)
-  const [compareError, setCompareError] = useState(null)
-  const [compareResult, setCompareResult] = useState(null)
 
   const [reviewLoading, setReviewLoading] = useState(false)
   const [reviewError, setReviewError] = useState(null)
@@ -38,6 +48,10 @@ export default function App() {
   const [testLoading, setTestLoading] = useState(false)
   const [testError, setTestError] = useState(null)
   const [testResult, setTestResult] = useState(null)
+
+  const [compareLoading, setCompareLoading] = useState(false)
+  const [compareError, setCompareError] = useState(null)
+  const [compareResult, setCompareResult] = useState(null)
 
   const busy = reviewLoading || testLoading
 
@@ -51,13 +65,19 @@ export default function App() {
       .catch(() => setBackend('offline'))
   }, [])
 
+  function refreshHistory() {
+    listReviews().then(setHistory).catch(() => {})
+  }
+
   async function handleReview() {
     setTab('review')
     setReviewLoading(true)
     setReviewError(null)
     setReviewResult(null)
     try {
-      const label = source ? `${source.owner}/${source.repo}@${source.branch}:${source.path}` : undefined
+      const label = source
+        ? `${source.owner}/${source.repo}@${source.branch}:${source.path}`
+        : undefined
       setReviewResult(await reviewCode(code, label))
       refreshHistory()
     } catch (e) {
@@ -88,36 +108,12 @@ export default function App() {
     setReviewError(null)
     setTestResult(null)
     setTestError(null)
-  }
-
-  function handleToggleSelect(id) {
-    setSelectedIds((ids) => {
-      if (ids.includes(id)) return ids.filter((x) => x !== id)
-      return ids.length >= 2 ? [ids[1], id] : [...ids, id]
-    })
-  }
-
-  async function handleCompare() {
-    const [before, after] = [...selectedIds].sort((x, y) => x - y)
-    setTab('compare')
-    setCompareLoading(true)
-    setCompareError(null)
-    setCompareResult(null)
-    try {
-      setCompareResult(await compareReviews(before, after))
-    } catch (e) {
-      setCompareError(e.message)
-    } finally {
-      setCompareLoading(false)
-    }
-  }
-
-  function refreshHistory() {
-    listReviews().then(setHistory).catch(() => {})
+    setMenuOpen(false)
   }
 
   async function handleOpenReview(id) {
     setTab('review')
+    setMenuOpen(false)
     try {
       const stored = await getReview(id)
       setCode(stored.code)
@@ -130,22 +126,67 @@ export default function App() {
     }
   }
 
+  function handleToggleSelect(id) {
+    setSelectedIds((ids) => {
+      if (ids.includes(id)) return ids.filter((x) => x !== id)
+      return ids.length >= 2 ? [ids[1], id] : [...ids, id]
+    })
+  }
+
+  async function handleCompare() {
+    const [before, after] = [...selectedIds].sort((x, y) => x - y)
+    setTab('compare')
+    setMenuOpen(false)
+    setCompareLoading(true)
+    setCompareError(null)
+    setCompareResult(null)
+    try {
+      setCompareResult(await compareReviews(before, after))
+    } catch (e) {
+      setCompareError(e.message)
+    } finally {
+      setCompareLoading(false)
+    }
+  }
+
   const tabClass = (name) =>
-    `px-4 py-2 text-sm ${
+    `px-4 py-2 text-sm font-medium ${
       tab === name
         ? 'border-b-2 border-emerald-400 text-slate-100'
         : 'text-slate-400 hover:text-slate-200'
     }`
 
   return (
-    <div className="h-screen flex flex-col bg-slate-900 text-slate-100">
-      <header className="px-4 py-3 border-b border-slate-700 font-bold text-emerald-400">
-        CodeSensei
-        <span className="ml-4 text-xs font-normal text-slate-400">Backend: {backend}</span>
+    <div className="flex h-screen flex-col bg-slate-950 text-slate-100">
+      <header className="flex items-center gap-3 border-b border-slate-800 bg-slate-900 px-4 py-3">
+        <button
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label="Toggle menu"
+          className="rounded border border-slate-700 px-2 py-1 text-sm text-slate-300 hover:bg-slate-800 lg:hidden"
+        >
+          Menu
+        </button>
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold">
+          {'</>'}
+        </div>
+        <div>
+          <div className="font-bold leading-tight text-emerald-400">CodeSensei</div>
+          <div className="hidden text-xs text-slate-400 sm:block">
+            AI code review and test generation for beginner Python programmers
+          </div>
+        </div>
+        <div className="ml-auto flex items-center gap-2 text-xs text-slate-400">
+          <span className={`h-2 w-2 rounded-full ${STATUS_STYLES[backend]}`} />
+          Backend: {backend}
+        </div>
       </header>
-      <div className="flex flex-1 min-h-0">
-        <aside className="w-72 shrink-0 overflow-y-auto border-r border-slate-700 p-3 text-sm text-slate-400">
-          <div className="mb-2 text-slate-100">Editor</div>
+
+      <div className="relative flex min-h-0 flex-1">
+        <aside
+          className={`${
+            menuOpen ? 'absolute inset-y-0 left-0 z-20 block shadow-2xl' : 'hidden'
+          } w-72 shrink-0 overflow-y-auto border-r border-slate-800 bg-slate-900 p-3 text-sm text-slate-400 lg:static lg:block lg:shadow-none`}
+        >
           <GitHubImport onImport={handleImport} />
           <HistoryList
             reviews={history}
@@ -155,56 +196,67 @@ export default function App() {
             onCompare={handleCompare}
           />
         </aside>
-        <main className="flex-1 flex flex-col min-w-0">
-          {source && (
-            <div className="truncate border-b border-slate-700 px-3 py-1 text-xs text-slate-400">
-              Imported: {source.owner}/{source.repo} @ {source.branch} : {source.path} (rev {source.sha.slice(0, 7)})
+        {menuOpen && (
+          <div
+            onClick={() => setMenuOpen(false)}
+            className="absolute inset-0 z-10 bg-black/50 lg:hidden"
+          />
+        )}
+
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+          <main className="flex h-[60vh] min-h-[320px] min-w-0 shrink-0 flex-col lg:h-auto lg:flex-1">
+            {source && (
+              <div className="truncate border-b border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-400">
+                Imported: {source.owner}/{source.repo} @ {source.branch} : {source.path} (rev{' '}
+                {source.sha.slice(0, 7)})
+              </div>
+            )}
+            <div className="min-h-0 flex-1">
+              <CodeEditor value={code} onChange={setCode} />
             </div>
-          )}
-          <div className="flex-1 min-h-0">
-            <CodeEditor value={code} onChange={setCode} />
-          </div>
-          <div className="flex gap-3 p-3 border-t border-slate-700">
-            <button
-              onClick={handleReview}
-              disabled={busy}
-              className="px-4 py-2 rounded bg-emerald-600 disabled:opacity-50"
-            >
-              {reviewLoading ? 'Reviewing...' : 'Review code'}
-            </button>
-            <button
-              onClick={handleGenerateTests}
-              disabled={busy}
-              className="px-4 py-2 rounded bg-slate-600 disabled:opacity-50"
-            >
-              {testLoading ? 'Generating...' : 'Generate tests'}
-            </button>
-          </div>
-        </main>
-        <section className="w-96 border-l border-slate-700 flex flex-col min-h-0">
-          <div className="flex border-b border-slate-700">
-            <button onClick={() => setTab('review')} className={tabClass('review')}>
-              Review
-            </button>
-            <button onClick={() => setTab('tests')} className={tabClass('tests')}>
-              Tests
-            </button>
-            <button onClick={() => setTab('compare')} className={tabClass('compare')}>
-              Compare
-            </button>
-          </div>
-          <div className="flex-1 overflow-y-auto">
-            {tab === 'review' && (
-              <ReviewPanel loading={reviewLoading} error={reviewError} result={reviewResult} />
-            )}
-            {tab === 'tests' && (
-              <TestPanel loading={testLoading} error={testError} result={testResult} />
-            )}
-            {tab === 'compare' && (
-              <ComparePanel loading={compareLoading} error={compareError} result={compareResult} />
-            )}
-          </div>
-        </section>
+            <div className="flex flex-wrap gap-3 border-t border-slate-800 bg-slate-900 p-3">
+              <button
+                onClick={handleReview}
+                disabled={busy}
+                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium hover:bg-emerald-500 disabled:opacity-50"
+              >
+                {reviewLoading ? 'Reviewing...' : 'Review code'}
+              </button>
+              <button
+                onClick={handleGenerateTests}
+                disabled={busy}
+                className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-medium hover:bg-slate-600 disabled:opacity-50"
+              >
+                {testLoading ? 'Generating...' : 'Generate tests'}
+              </button>
+            </div>
+          </main>
+
+          <section className="flex h-[420px] shrink-0 flex-col border-t border-slate-800 bg-slate-900 lg:h-auto lg:w-[26rem] lg:border-l lg:border-t-0">
+            <div className="flex border-b border-slate-800">
+              {TABS.map(([id, label]) => (
+                <button key={id} onClick={() => setTab(id)} className={tabClass(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {tab === 'review' && (
+                <ReviewPanel loading={reviewLoading} error={reviewError} result={reviewResult} />
+              )}
+              {tab === 'tests' && (
+                <TestPanel loading={testLoading} error={testError} result={testResult} />
+              )}
+              {tab === 'compare' && (
+                <ComparePanel
+                  loading={compareLoading}
+                  error={compareError}
+                  result={compareResult}
+                />
+              )}
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   )
