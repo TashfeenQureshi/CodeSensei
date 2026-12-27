@@ -9,6 +9,7 @@ class ReviewRequest(BaseModel):
     code: str
     language: Literal["python"] = "python"
     focus: Optional[str] = Field(default=None, max_length=200)
+    source: Optional[str] = Field(default=None, max_length=300)
 
     @field_validator("code")
     @classmethod

@@ -16,7 +16,7 @@ def use_provider(monkeypatch, provider):
 def test_response_has_all_fields(monkeypatch):
     use_provider(monkeypatch, MockProvider())
     data = client.post("/api/review", json=BODY).json()
-    assert set(data) == {"summary", "findings", "metrics", "score"}
+    assert set(data) == {"summary", "findings", "metrics", "score", "review_id"}
 
 
 def test_response_metrics_and_score(monkeypatch):

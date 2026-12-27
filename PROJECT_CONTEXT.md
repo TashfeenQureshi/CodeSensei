@@ -40,6 +40,8 @@ Score is an educational estimate: 100 minus penalties for findings (high 15, med
 Errors: 422 invalid input, 429 rate limit, 502 bad AI output or provider down, 504 timeout; body {"detail": "..."}
 Implemented: POST /api/tests/generate {code, language="python", instructions?} -> {test_code, test_cases[{name, description, kind: normal|edge|invalid}]}
 Generated tests assume the user code is saved as module "solution". test_code is syntax-checked with ast.parse and never executed. Same error codes as /api/review.
+Changed: POST /api/review accepts optional source (label) and returns review_id (null if saving failed). Every successful review is saved in SQLite with its provider name (mock or gemini).
+Implemented: GET /api/reviews?limit= -> [{id, created_at, source, provider, score, finding_count, summary}] newest first; GET /api/reviews/{id} -> stored review with code, findings, metrics (404 if missing)
 Implemented: POST /api/github/files {url} -> {owner, repo, branch, truncated, files[{path, size, too_large}]} (default branch, .py files only, max 500 listed)
 Implemented: POST /api/github/file {url, path, branch} -> {owner, repo, branch, path, sha, size, content} (.py only, max 20000 bytes, UTF-8)
 GitHub errors: 404 not found or not public, 413 file too large, 429 GitHub rate limit (unauthenticated: 60 requests/hour), 504 timeout, 502 other; invalid URL, path or branch: 422. Only github.com repo URLs are accepted and API URLs are built server-side.

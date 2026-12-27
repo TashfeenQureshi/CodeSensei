@@ -1,5 +1,8 @@
+import sqlite3
+
 from fastapi import APIRouter, HTTPException
 
+from app.database.repository import save_review
 from app.schemas.response import ReviewResponse
 from app.schemas.review import ReviewRequest
 from app.services.ai.base import (
@@ -18,7 +21,7 @@ router = APIRouter(prefix="/api")
 def create_review(request: ReviewRequest):
     try:
         provider = get_provider()
-        return review_code(request, provider)
+        response = review_code(request, provider)
     except ProviderRateLimitError:
         raise HTTPException(
             status_code=429,
@@ -38,3 +41,8 @@ def create_review(request: ReviewRequest):
             status_code=502,
             detail="The AI returned an invalid response. Please try again.",
         )
+    try:
+        review_id = save_review(request.code, response, provider.name, request.source)
+    except (sqlite3.Error, OSError):
+        review_id = None
+    return response.model_copy(update={"review_id": review_id})
