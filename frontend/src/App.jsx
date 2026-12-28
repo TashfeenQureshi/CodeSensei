@@ -212,7 +212,7 @@ export default function App() {
               </div>
             )}
             <div className="min-h-0 flex-1">
-              <CodeEditor value={code} onChange={setCode} />
+              <CodeEditor value={code} onChange={setCode} findings={reviewResult?.findings} />
             </div>
             <div className="flex flex-wrap gap-3 border-t border-slate-800 bg-slate-900 p-3">
               <button

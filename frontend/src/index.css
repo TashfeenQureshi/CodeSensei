@@ -55,3 +55,32 @@ input[type='checkbox'] {
   scrollbar-width: thin;
   scrollbar-color: #3a3d51 transparent;
 }
+
+.finding-line-high {
+  background: rgba(239, 68, 68, 0.12);
+  box-shadow: inset 3px 0 0 #ef4444;
+}
+.finding-line-medium {
+  background: rgba(251, 191, 36, 0.1);
+  box-shadow: inset 3px 0 0 #fbbf24;
+}
+.finding-line-low {
+  background: rgba(56, 189, 248, 0.1);
+  box-shadow: inset 3px 0 0 #38bdf8;
+}
+.finding-glyph {
+  width: 8px !important;
+  height: 8px !important;
+  margin-left: 4px;
+  margin-top: 7px;
+  border-radius: 9999px;
+}
+.finding-glyph-high {
+  background: #ef4444;
+}
+.finding-glyph-medium {
+  background: #fbbf24;
+}
+.finding-glyph-low {
+  background: #38bdf8;
+}

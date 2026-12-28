@@ -10,6 +10,7 @@
 - Contract changes recorded in PROJECT_CONTEXT.md (review_id, source, history, compare, github)
 
 ## Known issues
+- A browser extension on the dev laptop broke Enter in the editor (normal Chrome profile only); the app is fine in Incognito. Demo and screenshots use Incognito.
 - Real-model checks cover only a few samples; prompt injection tested once
 - Gemini free-tier request limits unknown; no 429 seen yet
 - GitHub unauthenticated limit is 60 requests/hour per IP; import costs about 2 + 1 per file
